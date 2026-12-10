@@ -20,8 +20,8 @@ function fetchRatesByCurrency($type = 'json', $currency = 'CNY')
     $base      = 'https://open.er-api.com/v6/latest/';
     $cachefile = "rates_{$currency}-" . date('Y-m-d') . '.json';
 
-    // 备用源：返回结构相同，但只有约 30 种欧洲央行参考汇率，因此单独缓存 30 分钟，不占用当天的完整数据缓存
-    $backupBase = 'https://allratestoday.com/api/open/latest/';
+    // 备用源：rates 结构相同，但只有约 30 种欧洲央行参考汇率且不含基准货币本身，因此单独缓存 30 分钟，不占用当天的完整数据缓存
+    $backupBase = 'https://allratestoday.com/api/compat/frankfurter/latest?base=';
     $backupFile = "rates_{$currency}-backup.json";
     $backupTips = '主数据源暂不可用，当前仅包含约 30 种欧洲央行参考汇率，来源: https://allratestoday.com';
     $message    = '';
@@ -42,6 +42,7 @@ function fetchRatesByCurrency($type = 'json', $currency = 'CNY')
                 if ($data === []) {
                     return responseWithBaseRes([], '汇率数据获取失败', 502);
                 }
+                $data = [$currency => 1] + $data;
                 cacheSet($backupFile, $data, 1800);
             }
         }
